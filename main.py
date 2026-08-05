@@ -38,3 +38,26 @@ class Preparar(Node):
         shared["casos_prueba"] = exec_res
         return "run"
 
+class Ejecutar(Node):
+    def prep(self, shared):
+        print("Ejecutando pruebas...")
+        return shared["casos_prueba"]
+
+    def exec(self, casos):
+        resultados = []
+        for caso in casos:
+            a = caso["a"]
+            b = caso["b"]
+            res = multiplicar(a, b)
+            
+            # Guardamos cada caso ejecutado
+            resultados.append({
+                "entrada": (a, b),
+                "resultado": res
+            })
+        return resultados
+    
+    def post(self, shared, prep_res, exec_res):
+        # Guardamos la lista de resultados en shared
+        shared["ejecuciones"] = exec_res
+        return "validate"
