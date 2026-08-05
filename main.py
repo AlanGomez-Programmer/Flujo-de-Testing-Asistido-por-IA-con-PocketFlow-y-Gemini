@@ -128,3 +128,14 @@ class Validar(Node):
         print(f"Pruebas aprobadas:\n{exec_res['aprobadas']}\n")
         print(f"Pruebas fallidas:\n{exec_res['fallidas']}")
 
+preparar = Preparar()
+ejecutar = Ejecutar()
+validar = Validar()
+
+# Conexión del grafo
+preparar - "run" >> ejecutar
+ejecutar - "validate" >> validar
+
+# Crear y ejecutar el flujo
+flow = Flow(start=preparar)
+flow.run({})
