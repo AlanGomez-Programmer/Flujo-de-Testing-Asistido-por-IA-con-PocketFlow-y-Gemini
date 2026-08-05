@@ -61,3 +61,70 @@ class Ejecutar(Node):
         # Guardamos la lista de resultados en shared
         shared["ejecuciones"] = exec_res
         return "validate"
+
+class Validar(Node):
+    def prep(self, shared):
+        print("Validando resultados con Gemini...")
+        return shared["ejecuciones"]
+
+    def exec(self, ejecuciones):
+        reporte_casos = []
+        aprobadas = 0
+        fallidas = 0
+
+        for idx, item in enumerate(ejecuciones, start=1):
+            entrada = item["entrada"]
+            resultado = item["resultado"]
+            
+            # Prompt específico para validar multiplicación
+            prompt = f"""
+            Función:
+            multiplicar
+
+            Entradas:
+            {entrada[0]}
+            {entrada[1]}
+
+            Resultado obtenido:
+            {resultado}
+
+            ¿El resultado es correcto?
+
+            Responde únicamente PASS o FAIL.
+            """
+            
+            respuesta = call_llm(prompt).strip().upper()
+            estado = "PASS" if "PASS" in respuesta else "FAIL"
+            
+            if estado == "PASS":
+                aprobadas += 1
+            else:
+                fallidas += 1
+
+            reporte_casos.append({
+                "numero": idx,
+                "entradas": f"{entrada[0]},{entrada[1]}",
+                "resultado": resultado,
+                "gemini": estado
+            })
+
+        return {
+            "casos": reporte_casos,
+            "total": len(ejecuciones),
+            "aprobadas": aprobadas,
+            "fallidas": fallidas
+        }
+    
+    def post(self, shared, prep_res, exec_res):
+        # Imprimir el reporte final con la estructura requerida
+        for caso in exec_res["casos"]:
+            print(f"Caso {caso['numero']}\n")
+            print(f"Entradas:\n{caso['entradas']}\n")
+            print(f"Resultado:\n{caso['resultado']}\n")
+            print(f"Gemini:\n{caso['gemini']}\n")
+            print("----------------------------\n")
+            
+        print(f"Total pruebas:\n{exec_res['total']}\n")
+        print(f"Pruebas aprobadas:\n{exec_res['aprobadas']}\n")
+        print(f"Pruebas fallidas:\n{exec_res['fallidas']}")
+
