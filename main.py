@@ -9,7 +9,7 @@ class Preparar(Node):
     def prep(self, shared):
         print("Generando casos de prueba con Gemini...")
         prompt = """
-            Genera 10 casos de prueba para una función que suma dos números enteros.
+            Genera 10 casos de prueba para una función que multiplique dos números enteros.
             Devuelve únicamente un JSON.
             Ejemplo de respuesta esperada:
             [
@@ -50,7 +50,7 @@ class Ejecutar(Node):
             b = caso["b"]
             res = multiplicar(a, b)
             
-            # Guardamos cada caso ejecutado
+            # Guardamos cada caso ejecutado en una lista de diccionarios
             resultados.append({
                 "entrada": (a, b),
                 "resultado": res
@@ -72,6 +72,7 @@ class Validar(Node):
         aprobadas = 0
         fallidas = 0
 
+        # Se aplica la función de enumerate para recorrer los elementos, obteniendo el indice (idx) y el valor del elemento (item)
         for idx, item in enumerate(ejecuciones, start=1):
             entrada = item["entrada"]
             resultado = item["resultado"]
@@ -102,6 +103,7 @@ class Validar(Node):
                 fallidas += 1
 
             reporte_casos.append({
+                # start=1. Se iniciara en 1 ya que se especifico en el ciclo
                 "numero": idx,
                 "entradas": f"{entrada[0]},{entrada[1]}",
                 "resultado": resultado,
@@ -118,7 +120,7 @@ class Validar(Node):
     def post(self, shared, prep_res, exec_res):
         # Imprimir el reporte final con la estructura requerida
         for caso in exec_res["casos"]:
-            print(f"Caso {caso['numero']}\n")
+            print(f"-> Caso {caso['numero']}\n")
             print(f"Entradas:\n{caso['entradas']}\n")
             print(f"Resultado:\n{caso['resultado']}\n")
             print(f"Gemini:\n{caso['gemini']}\n")
