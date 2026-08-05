@@ -75,13 +75,17 @@ De esta forma Gemini no solo está al final validando, sino que también ayuda a
 Para correr el proyecto se necesita:
 
 - Python 3.10 o superior.
-- Las librerías indicadas en `requirements.txt` (`pocketflow` y `google-genai`).
-- Una API key de Gemini. Se puede configurar como variable de entorno `GEMINI_API_KEY`.
+- Las librerías: `pocketflow` y `google-genai`.
+- Una API key de Gemini. Que debes agregar en el archivo `utils.py`  en la parte donde dice:
+
+```bash
+client = genai.Client(api_key="") #Ahi debes de agregar tu API_KEY
+```
+
 
 ## Cómo ejecutar
 
 ```bash
-pip install -r requirements.txt
 python main.py
 ```
 
